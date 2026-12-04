@@ -46,7 +46,7 @@ export class HeritageService {
     });
   }
 
-  static async createHeritage(heritageData: CreateHeritageDto) {
+  static async createHeritage(heritageData: CreateHeritageDto & { createdBy?: string }) {
     const duplicate = await this.heritageRepository.findOneBy({
       heritageCode: heritageData.heritageCode.trim()
     });
@@ -69,6 +69,7 @@ export class HeritageService {
         sourceUrl: heritageData.sourceUrl?.trim(),
         sourceDocumentCid: heritageData.sourceDocumentCid?.trim(),
         recognizedAt: heritageData.recognizedAt ? new Date(heritageData.recognizedAt) : undefined,
+        creator: heritageData.createdBy ? { id: heritageData.createdBy } : undefined,
         status: HeritageStatus.DRAFT,
       });
 

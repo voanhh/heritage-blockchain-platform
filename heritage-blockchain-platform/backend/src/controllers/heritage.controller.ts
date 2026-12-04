@@ -38,13 +38,21 @@ export class HeritageController {
   static async createHeritage(request: Request, response: Response) {
     try {
       const heritageData = request.body;
-
+      const userId = request.user?.sub;
       const newHeritage =
-        await HeritageService.createHeritage(heritageData);
-
+        await HeritageService.createHeritage({
+          ...heritageData,
+          createdBy: userId
+        });
+      console.info(
+        `[INFO] [CREATE_HERITAGE] Success | ID: ${newHeritage?.id} | Code: ${newHeritage?.heritageCode} | CreatedBy: ${userId || 'SYSTEM'}`
+      );
       return response.status(201).json(successHandler(201, 'Tạo di sản thành công', newHeritage));
     } catch (error) {
-      console.error('Lỗi khi tạo di sản:', error);
+      console.error(
+        `[ERROR] [CREATE_HERITAGE] Failed | Code: ${request.body?.heritageCode} | CreatedBy: ${(request as any).user?.id}:`,
+        error
+      );
 
       return HeritageController.handleError(error, response, 'Lỗi khi tạo di sản');
     }
