@@ -1,7 +1,7 @@
-import { RefreshCw, Database } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { heritageApi } from '../services/heritage.api';
+import { heritageApi } from '../api/heritage.api';
 import { masterDataApi } from '../api/masterData.api';
 import { organizationApi } from '../api/organization.api';
 import type { Heritage, HeritagePayload, HeritageStatus } from '../types/heritage';
@@ -29,8 +29,11 @@ export function CreateHeritage() {
   const loadHeritages = useCallback(async () => {
     setLoading(true);
     try {
-      const response = await heritageApi.list({ status, search });
-      setHeritages(response.data?.data || response.data || []);
+      const response = await heritageApi.getAll({
+        status: status === 'ALL' ? undefined : status,
+        search: search.trim() || undefined,
+      });
+      setHeritages(response.data || []);
     } catch {
       toast.error('Không thể tải danh sách hồ sơ di sản.');
     } finally {
@@ -38,7 +41,7 @@ export function CreateHeritage() {
     }
   }, [search, status]);
 
-  const loadMasterData = async () => {
+  const loadMasterData = useCallback(async () => {
     try {
       const [catRes, orgRes] = await Promise.all([
         masterDataApi.getHeritageFields(),
@@ -50,27 +53,28 @@ export function CreateHeritage() {
     } catch (err) {
       console.error('Lỗi nạp danh mục dữ liệu:', err);
     }
-  };
+  }, []);
 
   useEffect(() => {
     void loadHeritages();
     void loadMasterData();
-  }, [loadHeritages]);
+  }, [loadHeritages, loadMasterData]);
 
   const handleFormSubmit = async (payload: HeritagePayload) => {
     try {
       if (editingId) {
-        await heritageApi.update(editingId, payload);
+        await heritageApi.update(editingId, payload as Partial<Heritage>);
         toast.success('Đã cập nhật hồ sơ di sản thành công!');
       } else {
-        await heritageApi.create(payload);
+        await heritageApi.create(payload as Partial<Heritage>);
         toast.success('Đã tạo hồ sơ di sản thành công!');
       }
       setEditingId(null);
       setEditingHeritage(null);
       await loadHeritages();
-    } catch {
-      toast.error('Không thể lưu hồ sơ. Hãy kiểm tra lại thông tin.');
+    } catch (error: any) {
+      const msg = error?.response?.data?.message || 'Không thể lưu hồ sơ. Hãy kiểm tra lại thông tin.';
+      toast.error(msg);
     }
   };
 
@@ -99,40 +103,39 @@ export function CreateHeritage() {
       await heritageApi.submit(id);
       toast.success('Đã gửi hồ sơ sang trạng thái chờ kiểm duyệt!');
       await loadHeritages();
-    } catch {
-      toast.error('Chỉ hồ sơ DRAFT hoặc REJECTED mới có thể gửi kiểm duyệt.');
+    } catch (error: any) {
+      const msg = error?.response?.data?.message || 'Chỉ hồ sơ DRAFT hoặc REJECTED mới có thể gửi kiểm duyệt.';
+      toast.error(msg);
     }
   };
 
   const handleRemove = async (id: string) => {
     if (!window.confirm('Bạn chắc chắn muốn xóa hồ sơ di sản này?')) return;
     try {
-      await heritageApi.remove(id);
+      await heritageApi.delete(id);
       toast.success('Đã xóa hồ sơ di sản thành công.');
       await loadHeritages();
-    } catch {
-      toast.error('Lỗi! Không thể xóa hồ sơ di sản.');
+    } catch (error: any) {
+      const msg = error?.response?.data?.message || 'Lỗi! Không thể xóa hồ sơ di sản.';
+      toast.error(msg);
     }
   };
 
   return (
     <div className="relative min-h-screen bg-black text-stone-100 p-4 sm:p-6 lg:p-8 font-sans select-none space-y-8 overflow-x-hidden">
-
       {/* ================= BACKGROUND IMAGE (DECOR) ================= */}
       <div className="absolute inset-0 z-0">
-        <div className="absolute inset-0 bg-black opacity-90" /> {/* Dark overlay */}
+        <div className="absolute inset-0 bg-black opacity-90" />
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-25"
           style={{
             backgroundImage: 'url(https://wallpaperaccess.com/full/2165.jpg)',
           }}
         />
-        {/* Subtle amber glow blend at the bottom */}
         <div className="absolute bottom-0 left-0 right-0 h-48 bg-gradient-to-t from-amber-950/20 to-transparent blur-3xl opacity-60" />
       </div>
 
       <div className="relative z-10 space-y-8">
-
         {/* ================= HEADER TIÊU ĐỀ (DARK THEME) ================= */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-stone-800/80 pb-5 pt-20">
           <div>
@@ -186,7 +189,6 @@ export function CreateHeritage() {
           />
         </div>
       </div>
-
     </div>
   );
 }
