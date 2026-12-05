@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { HeritageVersion, heritageVersionApi } from '../api/heritage-version.api';
 import type { Heritage, HeritageStatus } from '../types/heritage';
-import { blockchainApi, type BlockchainRecord } from '../services/blockchain.api';
+import { blockchainApi, type BlockchainRecord } from '../api/blockchain.api';
 import { heritageApi } from '../api/heritage.api';
 import { toast } from 'react-hot-toast';
 
@@ -98,7 +98,7 @@ export function BlockchainRecordsPage() {
       const res = await heritageVersionApi.publish(heritage.id);
 
       if (res.data?.success || res.status === 201) {
-        const txHash = res.data?.data?.txHash;
+        const txHash = res.data?.data?.blockchainTxHash;
         const shortHash = txHash ? `${txHash.slice(0, 10)}...${txHash.slice(-8)}` : 'Đã ghi sổ cái';
         toast.success(`Xuất bản thành công! TxHash: ${shortHash}`);
         setConfirmHeritage(null);
@@ -357,7 +357,7 @@ export function BlockchainRecordsPage() {
                   ) : (
                     publishedList.map((item, index) => {
                       const latestVersion = getLatestVersion(item);
-                      const txHash = latestVersion?.txHash;
+                      const txHash = latestVersion?.blockchainTxHash;
 
                       return (
                         <tr key={item.id} className="hover:bg-stone-50 transition-colors">
