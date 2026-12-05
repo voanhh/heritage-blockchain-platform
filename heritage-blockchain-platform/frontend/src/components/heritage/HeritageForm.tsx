@@ -5,7 +5,8 @@ import type { HeritagePayload, LocationItem } from '../../types/heritage';
 import { MediaUploader } from './MediaUploader';
 import toast from 'react-hot-toast';
 import { mediaApi } from '../../api/media.api';
-import { VIETNAM_LOCATIONS } from '../../constants/location'; // Đổi thành '../../constants/locations' nếu tên file của bạn có chữ 's'
+import { VIETNAM_LOCATIONS } from '../../constants/location';
+
 interface OptionItem {
   id: string;
   name: string;
@@ -56,6 +57,9 @@ export function HeritageForm({
   const [uploadingDoc, setUploadingDoc] = useState(false);
   const [tempLoc, setTempLoc] = useState<LocationItem>({ province: '', district: '', ward: '' });
 
+  const provinceList = Object.keys(VIETNAM_LOCATIONS);
+  const districtList = tempLoc.province ? VIETNAM_LOCATIONS[tempLoc.province] || [] : [];
+
   useEffect(() => {
     if (initialData) {
       setForm({
@@ -68,9 +72,6 @@ export function HeritageForm({
     }
     setErrors({});
   }, [initialData]);
-
-  const provinceList = Object.keys(VIETNAM_LOCATIONS);
-  const districtList = tempLoc.province ? VIETNAM_LOCATIONS[tempLoc.province] || [] : [];
 
   const handleAddLocation = () => {
     if (!tempLoc.province.trim()) return;
@@ -145,7 +146,7 @@ export function HeritageForm({
     <form onSubmit={handleSubmit} className="w-full bg-white text-stone-900">
       {/* ================= TIÊU ĐỀ FORM ================= */}
       <div className="flex items-center gap-2.5 border-b border-stone-200 pb-3">
-        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg">
           {isEditing ? (
             <Edit3 size={18} className="text-[#A50C1E]" />
           ) : (
@@ -153,14 +154,14 @@ export function HeritageForm({
           )}
         </div>
         <h2
-          className="text-base sm:text-lg font-bold text-stone-900 tracking-wide"
+          className="text-base sm:text-lg lg:text-xl font-bold text-stone-900 tracking-wide"
           style={{ fontFamily: "'Merriweather', Georgia, serif" }}
         >
           {isEditing ? 'Cập Nhật Hồ Sơ Di Sản' : 'Khai Báo Hồ Sơ Di Sản Mới'}
         </h2>
       </div>
 
-      {/* ================= GRID 3 CỘT THẲNG HÀNG ================= */}
+      {/* ================= GRID RESPONSIVE (1 -> 2 -> 3 CỘT) ================= */}
       <div className="mt-5 grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
         {/* Hàng 1 */}
         <Field
@@ -179,13 +180,13 @@ export function HeritageForm({
           onChange={(val) => setForm({ ...form, name: val })}
         />
 
-        <div>
+        <div className="sm:col-span-2 lg:col-span-1">
           <label className="block">
             <span className="block text-xs leading-5 font-semibold text-stone-800">
               Loại hình di sản *
             </span>
             <select
-              className={`mt-1 h-9 w-full rounded-lg border bg-white px-2.5 text-xs text-stone-900 outline-none transition-all cursor-pointer ${errors.category
+              className={`mt-1 h-10 sm:h-9 w-full rounded-lg border bg-white px-3 sm:px-2.5 text-sm sm:text-xs text-stone-900 outline-none transition-all cursor-pointer ${errors.category
                 ? 'border-red-500'
                 : 'border-stone-300 focus:border-[#A50C1E] focus:ring-1 focus:ring-[#A50C1E]/20'
                 }`}
@@ -224,13 +225,13 @@ export function HeritageForm({
           onChange={(val) => setForm({ ...form, source: val })}
         />
 
-        <div>
+        <div className="sm:col-span-2 lg:col-span-1">
           <label className="block">
             <span className="block text-xs leading-5 font-semibold text-stone-800">
               Tổ chức nguồn *
             </span>
             <select
-              className={`mt-1 h-9 w-full rounded-lg border bg-white px-2.5 text-xs text-stone-900 outline-none transition-all cursor-pointer ${errors.sourceOrganization
+              className={`mt-1 h-10 sm:h-9 w-full rounded-lg border bg-white px-3 sm:px-2.5 text-sm sm:text-xs text-stone-900 outline-none transition-all cursor-pointer ${errors.sourceOrganization
                 ? 'border-red-500'
                 : 'border-stone-300 focus:border-[#A50C1E] focus:ring-1 focus:ring-[#A50C1E]/20'
                 }`}
@@ -252,7 +253,7 @@ export function HeritageForm({
           </label>
         </div>
 
-        {/* Hàng 3: Số hiệu + Văn bản PDF + URL (Nhãn đều là block leading-5 nên thẳng tắp) */}
+        {/* Hàng 3 */}
         <Field
           label="Số hiệu quyết định"
           placeholder="VD: 1234/QĐ-BVHTTDL"
@@ -267,7 +268,7 @@ export function HeritageForm({
           <div className="mt-1 flex gap-1.5">
             <input
               placeholder="Mã IPFS CID..."
-              className="h-9 min-w-0 flex-1 rounded-lg border border-stone-300 bg-white px-2.5 text-xs text-stone-900 placeholder-stone-400 outline-none focus:border-[#A50C1E] focus:ring-1 focus:ring-[#A50C1E]/20"
+              className="h-10 sm:h-9 min-w-0 flex-1 rounded-lg border border-stone-300 bg-white px-3 sm:px-2.5 text-sm sm:text-xs text-stone-900 placeholder-stone-400 outline-none focus:border-[#A50C1E] focus:ring-1 focus:ring-[#A50C1E]/20"
               value={form.sourceDocumentCid || ''}
               onChange={(e) => {
                 const cleanCid = e.target.value.trim();
@@ -282,9 +283,9 @@ export function HeritageForm({
             />
             <label
               title="Tải file PDF quyết định lên IPFS"
-              className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1 rounded-lg bg-[#A50C1E] px-3 text-xs font-bold text-white hover:bg-red-800 transition-all"
+              className="inline-flex h-10 sm:h-9 shrink-0 cursor-pointer items-center gap-1 rounded-lg bg-[#A50C1E] px-3 text-xs font-bold text-white hover:bg-red-800 transition-all"
             >
-              <FileText size={13} className="text-white" />
+              <FileText size={14} className="text-white" />
               <span>{uploadingDoc ? 'Đang tải...' : 'PDF'}</span>
               <input
                 type="file"
@@ -301,28 +302,28 @@ export function HeritageForm({
         </div>
 
         <Field
+          className="sm:col-span-2 lg:col-span-1"
           label="Đường dẫn tham khảo (URL)"
           placeholder="https://..."
           value={form.sourceUrl || ''}
           onChange={(val) => setForm({ ...form, sourceUrl: val })}
         />
 
-        {/* Hàng 4: Địa điểm di sản (Phẳng, không khung viền bọc ngoài) */}
+        {/* Hàng 4: Địa điểm di sản (1 cột mobile -> 2 cột tablet -> 4 cột desktop) */}
         <div className="col-span-full pt-1">
           <div className="flex items-center gap-1.5 mb-1.5">
-            <MapPin size={14} className="text-[#A50C1E] shrink-0" />
+            <MapPin size={15} className="text-[#A50C1E] shrink-0" />
             <span className="text-xs font-semibold text-stone-800">Danh sách địa điểm di sản *</span>
           </div>
 
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-            {/* Dropdown Tỉnh / Thành phố */}
             <select
-              className="h-9 rounded-lg border border-stone-300 bg-white px-2.5 text-xs text-stone-900 outline-none focus:border-[#A50C1E] cursor-pointer"
+              className="h-10 sm:h-9 rounded-lg border border-stone-300 bg-white px-3 sm:px-2.5 text-sm sm:text-xs text-stone-900 outline-none focus:border-[#A50C1E] cursor-pointer"
               value={tempLoc.province}
               onChange={(e) =>
                 setTempLoc({
                   province: e.target.value,
-                  district: '', // Reset quận/huyện khi đổi tỉnh
+                  district: '',
                   ward: '',
                 })
               }
@@ -337,10 +338,9 @@ export function HeritageForm({
               ))}
             </select>
 
-            {/* Dropdown Quận / Huyện (Lọc theo Tỉnh đã chọn) */}
             <select
               disabled={!tempLoc.province}
-              className="h-9 rounded-lg border border-stone-300 bg-white px-2.5 text-xs text-stone-900 outline-none focus:border-[#A50C1E] disabled:bg-stone-100 disabled:text-stone-400 disabled:cursor-not-allowed cursor-pointer"
+              className="h-10 sm:h-9 rounded-lg border border-stone-300 bg-white px-3 sm:px-2.5 text-sm sm:text-xs text-stone-900 outline-none focus:border-[#A50C1E] disabled:bg-stone-100 disabled:text-stone-400 disabled:cursor-not-allowed cursor-pointer"
               value={tempLoc.district || ''}
               onChange={(e) => setTempLoc({ ...tempLoc, district: e.target.value })}
             >
@@ -354,19 +354,17 @@ export function HeritageForm({
               ))}
             </select>
 
-            {/* Ô nhập Phường / Xã */}
             <input
               placeholder="Phường / Xã (nếu có)"
-              className="h-9 rounded-lg border border-stone-300 bg-white px-2.5 text-xs text-stone-900 placeholder-stone-400 outline-none focus:border-[#A50C1E]"
+              className="h-10 sm:h-9 rounded-lg border border-stone-300 bg-white px-3 sm:px-2.5 text-sm sm:text-xs text-stone-900 placeholder-stone-400 outline-none focus:border-[#A50C1E]"
               value={tempLoc.ward || ''}
               onChange={(e) => setTempLoc({ ...tempLoc, ward: e.target.value })}
             />
 
-            {/* Nút thêm địa điểm */}
             <button
               type="button"
               disabled={!tempLoc.province}
-              className="h-9 rounded-lg border border-stone-300 bg-stone-50 px-3 text-xs font-bold text-stone-800 hover:bg-[#A50C1E] hover:text-white hover:border-[#A50C1E] disabled:opacity-50 disabled:pointer-events-none transition-all cursor-pointer"
+              className="h-10 sm:h-9 rounded-lg border border-stone-300 bg-stone-50 px-3 text-xs font-bold text-stone-800 hover:bg-[#A50C1E] hover:text-white hover:border-[#A50C1E] disabled:opacity-50 disabled:pointer-events-none transition-all cursor-pointer"
               onClick={handleAddLocation}
             >
               + Thêm địa điểm
@@ -374,11 +372,11 @@ export function HeritageForm({
           </div>
 
           {form.location && form.location.length > 0 && (
-            <div className="mt-2 flex flex-wrap gap-1.5">
+            <div className="mt-2.5 flex flex-wrap gap-1.5">
               {form.location.map((item, index) => (
                 <span
                   key={index}
-                  className="inline-flex items-center gap-1 rounded-md bg-red-50 border border-red-200 px-2.5 py-0.5 text-xs font-medium text-[#A50C1E]"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-red-50 border border-red-200 px-2.5 py-1 text-xs font-medium text-[#A50C1E]"
                 >
                   <span>
                     {item.province}
@@ -391,7 +389,7 @@ export function HeritageForm({
                     className="text-red-400 hover:text-[#A50C1E] cursor-pointer"
                     aria-label="Xóa địa điểm"
                   >
-                    <X size={12} />
+                    <X size={13} />
                   </button>
                 </span>
               ))}
@@ -400,16 +398,15 @@ export function HeritageForm({
           {errors.location && <p className="mt-1 text-[11px] text-red-600">{errors.location[0]}</p>}
         </div>
 
-        {/* Hàng 5: Mô tả chi tiết + Upload tư liệu (Phẳng, không khung bọc thừa, cao bằng nhau) */}
+        {/* Hàng 5: Mô tả chi tiết + Upload tư liệu (Xếp chồng trên mobile/tablet, song song 50/50 trên desktop) */}
         <div className="col-span-full grid grid-cols-1 gap-4 lg:grid-cols-2 items-stretch pt-1">
-          {/* Cột trái: Mô tả chi tiết */}
           <label className="flex flex-col">
             <span className="block text-xs leading-5 font-semibold text-stone-800 mb-1.5">
               Mô tả chi tiết *
             </span>
             <textarea
               placeholder="Mô tả lịch sử hình thành, giá trị văn hóa, nghệ thuật, đặc điểm nhận diện của di sản..."
-              className={`min-h-[150px] flex-1 w-full rounded-lg border bg-white p-3 text-xs text-stone-900 placeholder-stone-400 outline-none transition-all resize-none ${errors.description
+              className={`min-h-[150px] flex-1 w-full rounded-lg border bg-white p-3 text-sm sm:text-xs text-stone-900 placeholder-stone-400 outline-none transition-all resize-none ${errors.description
                 ? 'border-red-500'
                 : 'border-stone-300 focus:border-[#A50C1E] focus:ring-1 focus:ring-[#A50C1E]/20'
                 }`}
@@ -421,11 +418,10 @@ export function HeritageForm({
             )}
           </label>
 
-          {/* Cột phải: Khối Upload Media */}
           <div className="flex flex-col">
             <div className="flex items-center justify-between mb-1.5">
               <span className="inline-flex items-center gap-1.5 text-xs leading-5 font-semibold text-stone-800">
-                <UploadCloud size={14} className="text-[#A50C1E]" />
+                <UploadCloud size={15} className="text-[#A50C1E]" />
                 Tư liệu hình ảnh / Video di sản *
               </span>
               <span className="text-[11px] font-medium text-stone-500">
@@ -457,7 +453,7 @@ export function HeritageForm({
       <div className="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-4 border-t border-stone-200">
         {isEditing && (
           <button
-            className="w-full sm:w-auto rounded-lg border border-stone-300 bg-white px-4 py-2 text-xs font-bold text-stone-700 hover:bg-stone-100 transition-all cursor-pointer"
+            className="w-full sm:w-auto h-10 sm:h-9 rounded-lg border border-stone-300 bg-white px-5 text-xs font-bold text-stone-700 hover:bg-stone-100 transition-all cursor-pointer"
             onClick={onCancel}
             type="button"
           >
@@ -465,7 +461,7 @@ export function HeritageForm({
           </button>
         )}
         <button
-          className="w-full sm:w-auto rounded-lg bg-[#A50C1E] px-5 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-red-800 transition-all cursor-pointer"
+          className="w-full sm:w-auto h-10 sm:h-9 rounded-lg bg-[#A50C1E] px-6 text-xs font-bold uppercase tracking-wider text-white hover:bg-red-800 transition-all cursor-pointer"
           type="submit"
         >
           {isEditing ? 'Lưu thay đổi' : 'Khởi tạo hồ sơ'}
@@ -506,7 +502,7 @@ function Field({
           type={type}
           list={listId}
           placeholder={placeholder}
-          className={`mt-1 h-9 w-full rounded-lg border bg-white px-2.5 text-xs text-stone-900 placeholder-stone-400 outline-none transition-all ${error
+          className={`mt-1 h-10 sm:h-9 w-full rounded-lg border bg-white px-3 sm:px-2.5 text-sm sm:text-xs text-stone-900 placeholder-stone-400 outline-none transition-all ${error
             ? 'border-red-500'
             : 'border-stone-300 focus:border-[#A50C1E] focus:ring-1 focus:ring-[#A50C1E]/20'
             }`}

@@ -122,10 +122,10 @@ export function CreateHeritage() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-white text-stone-900 px-4 sm:px-6 lg:px-8 py-6 font-sans select-none space-y-8 overflow-x-hidden">
-      <div className="w-full space-y-8 pt-20">
+    <div className="min-h-screen w-full bg-white text-stone-900 px-3 sm:px-6 lg:px-10 xl:px-14 py-5 sm:py-8 font-sans select-none overflow-x-hidden">
+      <div className="w-full max-w-[1600px] mx-auto space-y-8 sm:space-y-10">
 
-        {/* ================= KHỐI FORM KÊ KHAI (DARK PANEL) ================= */}
+        {/* ================= KHỐI FORM KÊ KHAI ================= */}
         <HeritageForm
           initialData={editingHeritage}
           categories={categories}
@@ -137,7 +137,7 @@ export function CreateHeritage() {
           }}
         />
 
-        {/* ================= KHỐI DANH SÁCH HỒ SƠ (DARK PANEL) ================= */}
+        {/* ================= KHỐI DANH SÁCH HỒ SƠ ================= */}
         <HeritageList
           heritages={heritages}
           loading={loading}
