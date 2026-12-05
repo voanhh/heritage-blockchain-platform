@@ -33,7 +33,23 @@ export function Navbar() {
 
   const isManagementRole = Boolean(user?.role && user.role !== 'USER');
   const isSystemAdmin = user?.role === 'SYSTEM_ADMIN';
-  const isCreatePage = location.pathname === '/heritage/create';
+  const darkNavbarPaths = [
+    '/heritage/create',
+    '/heritages',
+    '/master-data/users',
+    '/dashboard',
+    '/master-data',
+    '/blockchain',
+    '/organization/list',
+    '/organization/request',
+    '/organization/pending',
+    '/organization',
+    '/verification'
+  ];
+
+  const isSolidDarkNavbar = darkNavbarPaths.some((prefix) =>
+    location.pathname.startsWith(prefix)
+  );
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -79,7 +95,7 @@ export function Navbar() {
 
   return (
     <header
-      className={`top-0 left-0 w-full z-50 font-sans select-none transition-colors duration-300 ${isCreatePage
+      className={`top-0 left-0 w-full z-50 font-sans select-none transition-colors duration-300 ${isSolidDarkNavbar
         ? 'sticky bg-black shadow-md pointer-events-auto'
         : 'fixed lg:absolute bg-black/85 lg:bg-transparent backdrop-blur-md lg:backdrop-blur-none pointer-events-auto lg:pointer-events-none'
         }`}
@@ -87,9 +103,9 @@ export function Navbar() {
       {/* ================= DESKTOP NAVBAR (>= 1024px) ================= */}
       <div className="hidden lg:flex justify-center w-full">
         <div
-          className={`pointer-events-auto flex items-stretch justify-between text-white transition-all duration-300 ${isCreatePage
-              ? 'w-full bg-black px-6 lg:px-10 xl:px-14'
-              : 'w-fit max-w-6xl bg-black/15 backdrop-blur-sm shadow-2xl'
+          className={`pointer-events-auto flex items-stretch justify-between text-white transition-all duration-300 ${isSolidDarkNavbar
+            ? 'w-full bg-black px-6 lg:px-10 xl:px-14'
+            : 'w-fit max-w-6xl bg-black/15 backdrop-blur-sm shadow-2xl'
             }`}
         >
           {/* CỘT 1: LOGO */}

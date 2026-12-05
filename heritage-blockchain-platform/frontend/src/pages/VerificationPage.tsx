@@ -174,12 +174,7 @@ export function VerificationPage() {
   const resultCount = showingExpertTab ? filteredAssignments.length : filteredAdminHeritages.length;
 
   return (
-    <div className="relative min-h-screen bg-[#fbfbf9] pb-16 pt-32 font-sans text-slate-800">
-      {/* ===== KHỐI ĐỎ ÔM SÁT NAVBAR (vuông góc, nằm sau navbar) ===== */}
-      <div
-        className="pointer-events-none absolute left-1/2 top-0 z-0 max-w-full -translate-x-1/2 bg-[#A50C1E]"
-        style={{ width: NAVBAR_WIDTH, height: NAVBAR_HEIGHT }}
-      />
+    <div className="relative min-h-screen bg-[#fbfbf9] pb-16 pt-8 font-sans text-slate-800">
 
       <div className="relative z-10 mx-auto max-w-6xl space-y-6 px-4 sm:px-6 lg:px-8">
         {/* ================= TIÊU ĐỀ + NÚT TẢI LẠI ================= */}
