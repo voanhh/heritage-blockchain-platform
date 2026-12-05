@@ -14,10 +14,10 @@ import {
   ShieldAlert,
   FileText,
 } from 'lucide-react';
-import { heritageApi } from '../services/heritage.api';
 import { HeritageVersion, heritageVersionApi } from '../api/heritage-version.api';
 import type { Heritage, HeritageStatus } from '../types/heritage';
 import { blockchainApi, type BlockchainRecord } from '../services/blockchain.api';
+import { heritageApi } from '../api/heritage.api';
 
 export function BlockchainRecordsPage() {
   const [activeTab, setActiveTab] = useState<'verified' | 'published' | 'records'>('verified');
@@ -51,15 +51,15 @@ export function BlockchainRecordsPage() {
     setLoading(true);
     try {
       const [verifiedRes, publishedRes] = await Promise.all([
-        heritageApi.list({ status: 'VERIFIED' as HeritageStatus, search: debouncedSearch }),
-        heritageApi.list({ status: 'PUBLISHED' as HeritageStatus, search: debouncedSearch }),
+        heritageApi.getAll({ status: 'VERIFIED' as HeritageStatus, search: debouncedSearch }),
+        heritageApi.getAll({ status: 'PUBLISHED' as HeritageStatus, search: debouncedSearch }),
       ]);
 
-      if (verifiedRes.data?.data) {
-        setVerifiedList(verifiedRes.data.data);
+      if (verifiedRes.data) {
+        setVerifiedList(verifiedRes.data);
       }
-      if (publishedRes.data?.data) {
-        setPublishedList(publishedRes.data.data);
+      if (publishedRes.data) {
+        setPublishedList(publishedRes.data);
       }
       try {
         const recordsRes = await blockchainApi.records();

@@ -4,9 +4,9 @@ import toast from 'react-hot-toast';
 import { type Verification, verificationApi } from '../api/verification.api';
 import { MyAssignmentsTab } from '../components/verification/MyAssignmentsTab';
 import { ReviewProgressTab } from '../components/verification/ReviewProgressTab';
-import { heritageApi } from '../services/heritage.api';
 import type { Heritage, HeritageStatus } from '../types/heritage';
 import { useAuthStore } from '../store/authStore';
+import { heritageApi } from '../api/heritage.api';
 
 type FilterKey = 'ALL' | 'PENDING' | 'DONE' | 'SUBMITTED' | 'UNDER_REVIEW' | 'VERIFIED' | 'REJECTED';
 
@@ -58,17 +58,17 @@ export function VerificationPage() {
   const loadAdminHeritages = useCallback(async () => {
     try {
       const [submittedRes, underReviewRes, verifiedRes, rejectedRes] = await Promise.all([
-        heritageApi.list({ status: 'SUBMITTED' as HeritageStatus }),
-        heritageApi.list({ status: 'UNDER_REVIEW' as HeritageStatus }),
-        heritageApi.list({ status: 'VERIFIED' as HeritageStatus }),
-        heritageApi.list({ status: 'REJECTED' as HeritageStatus }),
+        heritageApi.getAll({ status: 'SUBMITTED' as HeritageStatus }),
+        heritageApi.getAll({ status: 'UNDER_REVIEW' as HeritageStatus }),
+        heritageApi.getAll({ status: 'VERIFIED' as HeritageStatus }),
+        heritageApi.getAll({ status: 'REJECTED' as HeritageStatus }),
       ]);
 
       const combined = [
-        ...(submittedRes.data?.data || []),
-        ...(underReviewRes.data?.data || []),
-        ...(verifiedRes.data?.data || []),
-        ...(rejectedRes.data?.data || []),
+        ...(submittedRes.data || []),
+        ...(underReviewRes.data || []),
+        ...(verifiedRes.data || []),
+        ...(rejectedRes.data || []),
       ];
 
       setAdminHeritages(combined);
