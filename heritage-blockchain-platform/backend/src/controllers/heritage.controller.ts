@@ -6,15 +6,77 @@ import { HeritageStatus } from '../types/enums/heritage.enum.js';
 export class HeritageController {
 
   static async getAllHeritages(request: Request, response: Response) {
-    try {
-      const status = request.query.status
-        ? HeritageController.parseQueryStatus(String(request.query.status))
-        : undefined;
-      const search = request.query.search ? String(request.query.search) : undefined;
-      const heritages = await HeritageService.getAllHeritages({ status, search });
+    const currentUserId = request.user?.sub;
+    const mine = request.query.mine === 'true';
+    const rawStatus = request.query.status ? String(request.query.status) : undefined;
+    const search = request.query.search ? String(request.query.search) : undefined;
 
-      return response.status(200).json(successHandler(200, 'Lấy danh sách di sản thành công', heritages));
+    try {
+      const status = rawStatus ? HeritageController.parseQueryStatus(rawStatus) : undefined;
+
+      // 1. Luồng lấy danh sách của chính tôi (Trang CreateHeritage)
+      if (mine) {
+        if (!currentUserId) {
+          console.warn(`[WARN] [GET_HERITAGES] Unauthorized access to personal list | Query: mine=true`);
+          return response.status(401).json(errorHandler(401, 'Bạn cần đăng nhập để xem hồ sơ cá nhân'));
+        }
+
+        const myHeritages = await HeritageService.getAllHeritages({
+          status,
+          search,
+          creatorId: currentUserId,
+        });
+
+        console.info(
+          `[INFO] [GET_HERITAGES] Personal list fetched | UserID: ${currentUserId} | Status: ${status || 'ALL'} | Search: "${search || ''}" | Count: ${myHeritages.length}`
+        );
+
+        return response.status(200).json(successHandler(200, 'Lấy danh sách di sản cá nhân thành công', myHeritages));
+      }
+
+      // 2. Luồng lấy danh sách chung -> Truy vấn role từ DB theo currentUserId
+      const isReviewerOrAdmin = currentUserId
+        ? await HeritageService.isUserReviewerOrAdmin(currentUserId)
+        : false;
+
+      // Khách vãng lai hoặc User thường -> Chỉ được xem hồ sơ đã công bố (APPROVED)
+      if (!isReviewerOrAdmin) {
+        if (status && status !== HeritageStatus.PUBLISHED) {
+          console.warn(
+            `[WARN] [GET_HERITAGES] Forbidden status filter | UserID: ${currentUserId || 'GUEST'} | RequestedStatus: ${status}`
+          );
+          return response.status(403).json(errorHandler(403, 'Bạn không có quyền xem các hồ sơ chưa công bố'));
+        }
+
+        const publicHeritages = await HeritageService.getAllHeritages({
+          status: HeritageStatus.PUBLISHED,
+          search,
+        });
+
+        console.info(
+          `[INFO] [GET_HERITAGES] Public list fetched | UserID: ${currentUserId || 'GUEST'} | Search: "${search || ''}" | Count: ${publicHeritages.length}`
+        );
+
+        return response.status(200).json(successHandler(200, 'Lấy danh sách di sản thành công', publicHeritages));
+      }
+
+      // Kiểm duyệt viên / Admin -> Xem toàn bộ hồ sơ TRỪ DRAFT của người khác
+      const adminHeritages = await HeritageService.getAllHeritages({
+        status,
+        search,
+        excludeOtherDraftsForUserId: currentUserId,
+      });
+
+      console.info(
+        `[INFO] [GET_HERITAGES] Reviewer/Admin list fetched | UserID: ${currentUserId} | Status: ${status || 'ALL'} | Search: "${search || ''}" | Count: ${adminHeritages.length}`
+      );
+
+      return response.status(200).json(successHandler(200, 'Lấy danh sách di sản thành công', adminHeritages));
     } catch (error) {
+      console.error(
+        `[ERROR] [GET_HERITAGES] Failed | UserID: ${currentUserId || 'GUEST'} | Mine: ${mine} | Status: ${rawStatus || 'ALL'} | Search: "${search || ''}":`,
+        error
+      );
       return HeritageController.handleError(error, response, 'Lỗi khi lấy danh sách di sản');
     }
   }

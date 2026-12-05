@@ -1,6 +1,7 @@
 import { AppDataSource } from '../config/database.js';
 import { HeritageMedia } from '../models/heritage-media.model.js';
 import { Heritage } from '../models/heritage.model.js';
+import { User } from '../models/user.model.js';
 import { CreateHeritageDto, UpdateStatusDto } from '../types/dto/heritage.dto.js';
 import { HeritageStatus } from '../types/enums/heritage.enum.js';
 import { VerificationService } from './verification.service.js';
@@ -11,12 +12,41 @@ export class HeritageService {
     return AppDataSource.getRepository(Heritage);
   }
 
-  static async getAllHeritages(filters: { status?: HeritageStatus; search?: string }) {
+  static async isUserReviewerOrAdmin(userId: string): Promise<boolean> {
+    const user = await AppDataSource.getRepository(User).findOne({
+      where: { id: userId },
+      select: ['id', 'role'], // Đổi tên cột nếu entity User dùng tên khác (vd: roleCode)
+    });
+
+    if (!user) return false;
+
+    const allowedRoles = ['EXPERT', 'ADMIN', 'SYSTEM_ADMIN'];
+    return allowedRoles.includes(String(user.role));
+  }
+
+  static async getAllHeritages(filters: {
+    status?: HeritageStatus;
+    search?: string;
+    creatorId?: string;
+    excludeOtherDraftsForUserId?: string;
+  }) {
     const query = this.heritageRepository
       .createQueryBuilder('heritage')
       .orderBy('heritage.createdAt', 'DESC')
       .leftJoinAndSelect('heritage.versions', 'versions')
       .addOrderBy('versions.version', 'DESC');
+
+    if (filters.creatorId) {
+      query.andWhere('heritage.createdBy = :creatorId', { creatorId: filters.creatorId });
+    } else if (filters.excludeOtherDraftsForUserId) {
+      query.andWhere(
+        '(heritage.status != :draftStatus OR heritage.createdBy = :currentUserId)',
+        {
+          draftStatus: HeritageStatus.DRAFT,
+          currentUserId: filters.excludeOtherDraftsForUserId,
+        }
+      );
+    }
 
     if (filters.status) {
       query.andWhere('heritage.status = :status', { status: filters.status });
@@ -24,7 +54,7 @@ export class HeritageService {
 
     if (filters.search) {
       query.andWhere('(heritage.name LIKE :search OR heritage.heritageCode LIKE :search)', {
-        search: `%${filters.search}%`
+        search: `%${filters.search}%`,
       });
     }
 

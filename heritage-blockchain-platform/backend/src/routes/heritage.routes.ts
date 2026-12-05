@@ -6,7 +6,7 @@ import { AuthMiddleware } from '../middleware/auth.middleware.js';
 
 export const heritageRouter = Router();
 
-heritageRouter.get('/', HeritageController.getAllHeritages);
+heritageRouter.get('/', AuthMiddleware.optionalAuthenticate, HeritageController.getAllHeritages);
 
 heritageRouter.get('/:id', HeritageController.getHeritageById);
 
