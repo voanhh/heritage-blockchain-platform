@@ -32,6 +32,7 @@ export function CreateHeritage() {
       const response = await heritageApi.getAll({
         status: status === 'ALL' ? undefined : status,
         search: search.trim() || undefined,
+        mine: true
       });
       setHeritages(response.data || []);
     } catch {
