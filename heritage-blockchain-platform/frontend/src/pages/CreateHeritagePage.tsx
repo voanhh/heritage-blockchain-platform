@@ -122,72 +122,34 @@ export function CreateHeritage() {
   };
 
   return (
-    <div className="relative min-h-screen bg-black text-stone-100 p-4 sm:p-6 lg:p-8 font-sans select-none space-y-8 overflow-x-hidden">
-      {/* ================= BACKGROUND IMAGE (DECOR) ================= */}
-      <div className="absolute inset-0 z-0">
-        <div className="absolute inset-0 bg-black opacity-90" />
-        <div
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-25"
-          style={{
-            backgroundImage: 'url(https://wallpaperaccess.com/full/2165.jpg)',
-          }}
-        />
-        <div className="absolute bottom-0 left-0 right-0 h-48 bg-gradient-to-t from-amber-950/20 to-transparent blur-3xl opacity-60" />
-      </div>
-
-      <div className="relative z-10 space-y-8">
-        {/* ================= HEADER TIÊU ĐỀ (DARK THEME) ================= */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-stone-800/80 pb-5 pt-20">
-          <div>
-            <h1
-              className="text-2xl sm:text-2xl font-bold text-white tracking-normal"
-              style={{ fontFamily: "'Merriweather', Georgia, serif" }}
-            >
-              Lập & Khai Báo Hồ Sơ Di Sản
-            </h1>
-            <p className="mt-1 text-xs sm:text-sm text-stone-400">
-              Khởi tạo, chỉnh sửa thông tin di sản văn hóa và gửi kiểm duyệt lên Blockchain.
-            </p>
-          </div>
-
-          <button
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-stone-800 bg-stone-900 px-4 py-2.5 text-xs font-bold text-stone-300 hover:bg-[#A50C1E] hover:border-[#A50C1E] hover:text-white transition-all cursor-pointer shrink-0 shadow-lg"
-            onClick={() => void loadHeritages()}
-          >
-            <RefreshCw size={15} className={loading ? 'animate-spin text-amber-300' : ''} />
-            <span>Tải lại dữ liệu</span>
-          </button>
-        </div>
+    <div className="min-h-screen w-full bg-white text-stone-900 px-4 sm:px-6 lg:px-8 py-6 font-sans select-none space-y-8 overflow-x-hidden">
+      <div className="w-full space-y-8 pt-20">
 
         {/* ================= KHỐI FORM KÊ KHAI (DARK PANEL) ================= */}
-        <div className="rounded-2xl border border-stone-800/80 bg-stone-900/90 p-5 sm:p-6 shadow-2xl backdrop-blur">
-          <HeritageForm
-            initialData={editingHeritage}
-            categories={categories}
-            organizations={organizations}
-            onSubmit={handleFormSubmit}
-            onCancel={() => {
-              setEditingId(null);
-              setEditingHeritage(null);
-            }}
-          />
-        </div>
+        <HeritageForm
+          initialData={editingHeritage}
+          categories={categories}
+          organizations={organizations}
+          onSubmit={handleFormSubmit}
+          onCancel={() => {
+            setEditingId(null);
+            setEditingHeritage(null);
+          }}
+        />
 
         {/* ================= KHỐI DANH SÁCH HỒ SƠ (DARK PANEL) ================= */}
-        <div className="rounded-2xl border border-stone-800/80 bg-stone-900/90 p-5 sm:p-6 shadow-2xl backdrop-blur">
-          <HeritageList
-            heritages={heritages}
-            loading={loading}
-            status={status}
-            search={search}
-            onStatusChange={setStatus}
-            onSearchChange={setSearch}
-            onSearchSubmit={() => void loadHeritages()}
-            onEdit={startEdit}
-            onSubmitForReview={(id) => void handleSubmitForReview(id)}
-            onRemove={(id) => void handleRemove(id)}
-          />
-        </div>
+        <HeritageList
+          heritages={heritages}
+          loading={loading}
+          status={status}
+          search={search}
+          onStatusChange={setStatus}
+          onSearchChange={setSearch}
+          onSearchSubmit={() => void loadHeritages()}
+          onEdit={startEdit}
+          onSubmitForReview={(id) => void handleSubmitForReview(id)}
+          onRemove={(id) => void handleRemove(id)}
+        />
       </div>
     </div>
   );
