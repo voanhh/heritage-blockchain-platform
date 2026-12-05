@@ -142,13 +142,23 @@ export class HeritageController {
 
   static async submitHeritage(request: Request, response: Response) {
     const heritageId = String(request.params.id);
+    const userId = request.user?.sub;
 
     try {
       const submittedHeritage = await HeritageService.submitHeritage(heritageId);
 
-      return response.status(200).json(successHandler(200, 'Gửi hồ sơ di sản để kiểm duyệt thành công', submittedHeritage));
+      console.info(
+        `[INFO] [SUBMIT_HERITAGE] Request completed | HeritageID: ${heritageId} | UserID: ${userId || 'UNKNOWN'}`
+      );
+
+      return response
+        .status(200)
+        .json(successHandler(200, 'Gửi hồ sơ di sản để kiểm duyệt thành công', submittedHeritage));
     } catch (error) {
-      console.error('Lỗi khi gửi hồ sơ di sản:', error);
+      console.error(
+        `[ERROR] [SUBMIT_HERITAGE] Failed | HeritageID: ${heritageId} | UserID: ${userId || 'UNKNOWN'}:`,
+        error
+      );
 
       return HeritageController.handleError(error, response, 'Lỗi khi gửi hồ sơ di sản');
     }
@@ -209,6 +219,12 @@ export class HeritageController {
 
       if (error.message === 'HERITAGE_CANNOT_BE_SUBMITTED') {
         return response.status(409).json(errorHandler(409, 'Chỉ có hồ sơ DRAFT hoặc REJECTED mới có thể gửi kiểm duyệt'));
+      }
+
+      if (error.message === 'MISSING_SOURCE_DOCUMENT_CID') {
+        return response
+          .status(400)
+          .json(errorHandler(400, 'Hồ sơ di sản bắt buộc phải có tệp văn bản quyết định (sourceDocumentCid) trước khi gửi kiểm duyệt'));
       }
     }
 

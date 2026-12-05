@@ -170,15 +170,30 @@ export class HeritageService {
     const heritage = await this.heritageRepository.findOneBy({ id });
 
     if (!heritage) {
+      console.warn(`[WARN] [SUBMIT_HERITAGE] Heritage not found | HeritageID: ${id}`);
       throw new Error('HERITAGE_NOT_FOUND');
     }
 
     if (heritage.status !== HeritageStatus.DRAFT && heritage.status !== HeritageStatus.REJECTED) {
+      console.warn(
+        `[WARN] [SUBMIT_HERITAGE] Invalid status transition | HeritageID: ${id} | Code: ${heritage.heritageCode} | CurrentStatus: ${heritage.status}`
+      );
       throw new Error('HERITAGE_CANNOT_BE_SUBMITTED');
+    }
+
+    if (!heritage.sourceDocumentCid || !heritage.sourceDocumentCid.trim()) {
+      console.warn(
+        `[WARN] [SUBMIT_HERITAGE] Missing sourceDocumentCid | HeritageID: ${id} | Code: ${heritage.heritageCode}`
+      );
+      throw new Error('MISSING_SOURCE_DOCUMENT_CID');
     }
 
     heritage.status = HeritageStatus.SUBMITTED;
     await this.heritageRepository.save(heritage);
+
+    console.info(
+      `[INFO] [SUBMIT_HERITAGE] Success | HeritageID: ${heritage.id} | Code: ${heritage.heritageCode} | SourceDocCID: ${heritage.sourceDocumentCid}`
+    );
 
     return heritage;
   }
