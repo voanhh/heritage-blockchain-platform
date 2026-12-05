@@ -100,6 +100,12 @@ export function CreateHeritage() {
   };
 
   const handleSubmitForReview = async (id: string) => {
+    const targetHeritage = heritages.find((item) => item.id === id);
+    if (targetHeritage && !targetHeritage.sourceDocumentCid?.trim()) {
+      toast.error('Hồ sơ chưa có văn bản quyết định đính kèm. Vui lòng cập nhật bổ sung trước khi gửi kiểm duyệt.');
+      return;
+    }
+
     try {
       await heritageApi.submit(id);
       toast.success('Đã gửi hồ sơ sang trạng thái chờ kiểm duyệt!');
